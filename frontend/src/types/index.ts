@@ -1,22 +1,24 @@
-export interface Product {
-  id: string;
-  name: string;
-  imageUrl: string;
-  categorySlug: string;
-  categoryName: string;
+export interface ProductSpecifications {
   technologyType: string;
   capacity: string;
   warranty: string;
   purificationStages: string;
   energyConsumption: string;
-  colorVariant: string;
   weight: string;
+}
+
+export interface Product extends ProductSpecifications {
+  id: string;
+  name: string;
+  imageUrl: string;
+  categorySlug: string;
+  categoryName: string;
   createdAt: string;
   shortDescription?: string;
   detailedDescription?: string;
 }
 
-export interface ProductCategory {
+export interface ProductCategory extends ProductSpecifications {
   id: string;
   name: string;
   slug: string;
@@ -24,15 +26,8 @@ export interface ProductCategory {
   coverImageUrl?: string;
 }
 
-export interface ProductFormData {
+export interface ProductFormData extends ProductSpecifications {
   name: string;
   categorySlug: string;
-  technologyType: string;
-  capacity: string;
-  warranty: string;
-  purificationStages: string;
-  energyConsumption: string;
-  colorVariant: string;
-  weight: string;
   image: File | null;
 }

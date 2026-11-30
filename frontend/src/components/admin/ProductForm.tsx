@@ -4,6 +4,7 @@ import { API_URL } from '../../config';
 
 interface ProductFormProps {
   initialData?: Product;
+  defaultCategory?: ProductCategory;
   categories: ProductCategory[];
   onSuccess: () => void;
   onCancel: () => void;
@@ -31,17 +32,16 @@ const InputField = ({ label, value, onChange, placeholder, required = false }: I
   </label>
 );
 
-export default function ProductForm({ initialData, categories, onSuccess, onCancel }: ProductFormProps) {
+export default function ProductForm({ initialData, defaultCategory, categories, onSuccess, onCancel }: ProductFormProps) {
   const [formData, setFormData] = useState<ProductFormData>({
-    name: initialData?.name || '',
-    categorySlug: initialData?.categorySlug || '',
-    technologyType: initialData?.technologyType || 'RO',
-    capacity: initialData?.capacity || '',
-    warranty: initialData?.warranty || '',
-    purificationStages: initialData?.purificationStages || '',
-    energyConsumption: initialData?.energyConsumption || '',
-    colorVariant: initialData?.colorVariant || '',
-    weight: initialData?.weight || '',
+    name: initialData?.name || defaultCategory?.name || '',
+    categorySlug: initialData?.categorySlug || defaultCategory?.slug || '',
+    technologyType: initialData?.technologyType ?? defaultCategory?.technologyType ?? '',
+    capacity: initialData?.capacity ?? defaultCategory?.capacity ?? '',
+    warranty: initialData?.warranty ?? defaultCategory?.warranty ?? '',
+    purificationStages: initialData?.purificationStages ?? defaultCategory?.purificationStages ?? '',
+    energyConsumption: initialData?.energyConsumption ?? defaultCategory?.energyConsumption ?? '',
+    weight: initialData?.weight ?? defaultCategory?.weight ?? '',
     image: null,
   });
   const [preview, setPreview] = useState<string | null>(initialData?.imageUrl || null);
@@ -69,6 +69,7 @@ export default function ProductForm({ initialData, categories, onSuccess, onCanc
     try {
       const isEditing = Boolean(initialData);
       if (!isEditing && !formData.image) throw new Error('Please select a product image.');
+      if (!isEditing && !defaultCategory) throw new Error('Choose a category before adding a model.');
 
       const body = new FormData();
       body.append('name', formData.name);
@@ -78,7 +79,6 @@ export default function ProductForm({ initialData, categories, onSuccess, onCanc
       body.append('warranty', formData.warranty);
       body.append('purificationStages', formData.purificationStages);
       body.append('energyConsumption', formData.energyConsumption);
-      body.append('colorVariant', formData.colorVariant);
       body.append('weight', formData.weight);
       if (formData.image) body.append('image', formData.image);
 
@@ -115,27 +115,36 @@ export default function ProductForm({ initialData, categories, onSuccess, onCanc
 
       <div className="grid gap-5 sm:grid-cols-2">
         <InputField label="Model name" value={formData.name} onChange={field('name')} placeholder="e.g. AquaPure Pro" required />
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-[#5f5a51]">Category<span className="ml-1 text-[#a35f48]">*</span></span>
-          <select
-            required
-            value={formData.categorySlug}
-            onChange={(event) => handleInputChange('categorySlug', event.target.value)}
-            className="w-full rounded-xl border border-[#e6ddcd] bg-white px-4 py-3 text-sm text-[#292720] outline-none transition focus:border-[#c48a43] focus:ring-2 focus:ring-[#b57b35]/10"
-          >
-            <option value="">Select a category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.slug}>{category.name}</option>
-            ))}
-          </select>
-        </label>
+        {initialData ? (
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-[#5f5a51]">Category<span className="ml-1 text-[#a35f48]">*</span></span>
+            <select
+              required
+              value={formData.categorySlug}
+              onChange={(event) => handleInputChange('categorySlug', event.target.value)}
+              className="w-full rounded-xl border border-[#e6ddcd] bg-white px-4 py-3 text-sm text-[#292720] outline-none transition focus:border-[#c48a43] focus:ring-2 focus:ring-[#b57b35]/10"
+            >
+              <option value="">Select a category</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.slug}>{category.name}</option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <div>
+            <span className="mb-2 block text-sm font-medium text-[#5f5a51]">Category</span>
+            <p className="rounded-xl border border-[#e6ddcd] bg-[#f6f1e8] px-4 py-3 text-sm text-[#292720]">{defaultCategory?.name || 'Choose a category first'}</p>
+          </div>
+        )}
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-[#5f5a51]">Technology type</span>
           <select
+            required={!initialData}
             value={formData.technologyType}
             onChange={(event) => handleInputChange('technologyType', event.target.value)}
             className="w-full rounded-xl border border-[#e6ddcd] bg-white px-4 py-3 text-sm text-[#292720] outline-none transition focus:border-[#c48a43] focus:ring-2 focus:ring-[#b57b35]/10"
           >
+            <option value="">Select technology</option>
             <option value="RO">RO</option>
             <option value="RO+UV">RO + UV</option>
             <option value="RO+UV+UF+TDS">RO + UV + UF + TDS</option>
@@ -143,12 +152,11 @@ export default function ProductForm({ initialData, categories, onSuccess, onCanc
             <option value="UF">UF</option>
           </select>
         </label>
-        <InputField label="Capacity" value={formData.capacity} onChange={field('capacity')} placeholder="e.g. 7L" />
-        <InputField label="Warranty" value={formData.warranty} onChange={field('warranty')} placeholder="e.g. 1 year" />
-        <InputField label="Purification stages" value={formData.purificationStages} onChange={field('purificationStages')} placeholder="e.g. 7 stages" />
-        <InputField label="Energy consumption" value={formData.energyConsumption} onChange={field('energyConsumption')} placeholder="e.g. 60W" />
-        <InputField label="Colour" value={formData.colorVariant} onChange={field('colorVariant')} placeholder="e.g. White" />
-        <InputField label="Weight" value={formData.weight} onChange={field('weight')} placeholder="e.g. 8.5 kg" />
+        <InputField label="Capacity" value={formData.capacity} onChange={field('capacity')} placeholder="e.g. 7L" required={!initialData} />
+        <InputField label="Warranty" value={formData.warranty} onChange={field('warranty')} placeholder="e.g. 1 year" required={!initialData} />
+        <InputField label="Purification stages" value={formData.purificationStages} onChange={field('purificationStages')} placeholder="e.g. 7 stages" required={!initialData} />
+        <InputField label="Energy consumption" value={formData.energyConsumption} onChange={field('energyConsumption')} placeholder="e.g. 60W" required={!initialData} />
+        <InputField label="Weight" value={formData.weight} onChange={field('weight')} placeholder="e.g. 8.5 kg" required={!initialData} />
       </div>
 
       <div className="relative flex min-h-44 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#d9cdb9] bg-[#f6f1e8] p-5 text-center">

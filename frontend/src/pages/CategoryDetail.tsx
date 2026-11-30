@@ -33,6 +33,12 @@ export default function CategoryDetail() {
             slug,
             modelCount: mockProducts.length,
             coverImageUrl: mockProducts[0].imageUrl,
+            technologyType: mockProducts[0].technologyType,
+            capacity: mockProducts[0].capacity,
+            warranty: mockProducts[0].warranty,
+            purificationStages: mockProducts[0].purificationStages,
+            energyConsumption: mockProducts[0].energyConsumption,
+            weight: mockProducts[0].weight,
           });
           setProducts(mockProducts);
         } else {

@@ -63,6 +63,7 @@ def allowed_file(filename):
 def dump_model(model):
     """Helper to serialize MongoDB document."""
     model.pop("price", None)
+    model.pop("colorVariant", None)
     model["id"] = str(model.pop("_id", ""))
     if "createdAt" in model and isinstance(model["createdAt"], datetime):
         model["createdAt"] = model["createdAt"].isoformat()
@@ -70,6 +71,21 @@ def dump_model(model):
 
 def slugify_category(name):
     return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", name.lower())).strip("-")
+
+PRODUCT_SPECIFICATION_FIELDS = (
+    "technologyType",
+    "capacity",
+    "warranty",
+    "purificationStages",
+    "energyConsumption",
+    "weight",
+)
+
+def read_product_specifications(data):
+    return {
+        field: data.get(field, "").strip() if isinstance(data.get(field), str) else ""
+        for field in PRODUCT_SPECIFICATION_FIELDS
+    }
 
 def uncategorized_model_query():
     return {"$or": [
@@ -90,6 +106,7 @@ def dump_category(category):
         "slug": slug,
         "modelCount": model_count,
         "coverImageUrl": sample_model.get("imageUrl") if sample_model else None,
+        **{field: category.get(field, "") for field in PRODUCT_SPECIFICATION_FIELDS},
     }
 
 def get_category_models(slug):
@@ -136,6 +153,9 @@ def add_category():
         return jsonify({"error": "A category name is required."}), 400
     if slug == "uncategorized":
         return jsonify({"error": "Uncategorized is reserved for existing unassigned models."}), 400
+    specifications = read_product_specifications(data)
+    if any(not value for value in specifications.values()):
+        return jsonify({"error": "All default model specifications are required."}), 400
 
     if mongo.db.categories.find_one({"slug": slug}):
         return jsonify({"error": "A category with this name already exists."}), 409
@@ -143,6 +163,7 @@ def add_category():
     category = {
         "name": name,
         "slug": slug,
+        **specifications,
         "createdAt": datetime.now(timezone.utc),
     }
     result = mongo.db.categories.insert_one(category)
@@ -169,6 +190,9 @@ def edit_category(id):
         return jsonify({"error": "A valid category name is required."}), 400
     if slug == "uncategorized":
         return jsonify({"error": "Uncategorized is reserved for existing unassigned models."}), 400
+    specifications = read_product_specifications(data)
+    if any(not value for value in specifications.values()):
+        return jsonify({"error": "All default model specifications are required."}), 400
 
     duplicate = mongo.db.categories.find_one({
         "name": {"$regex": f"^{re.escape(name)}$", "$options": "i"},
@@ -177,7 +201,10 @@ def edit_category(id):
     if duplicate:
         return jsonify({"error": "A category with this name already exists."}), 409
 
-    mongo.db.categories.update_one({"_id": category_id}, {"$set": {"name": name}})
+    mongo.db.categories.update_one(
+        {"_id": category_id},
+        {"$set": {"name": name, **specifications}},
+    )
     mongo.db.models.update_many(
         {"categorySlug": category["slug"]},
         {"$set": {"categoryName": name}},
@@ -225,6 +252,9 @@ def add_model():
     category = resolve_category(category_slug)
     if not category:
         return jsonify({"error": "Select a valid category for this model."}), 400
+    specifications = read_product_specifications(data)
+    if any(not value for value in specifications.values()):
+        return jsonify({"error": "All model specifications are required."}), 400
 
     try:
         upload_result = cloudinary.uploader.upload(file)
@@ -240,13 +270,7 @@ def add_model():
         "categoryName": category["name"],
         "imageUrl": image_url,
         "cloudinaryId": cloudinary_id,
-        "technologyType": data.get("technologyType", ""),
-        "capacity": data.get("capacity", ""),
-        "warranty": data.get("warranty", ""),
-        "purificationStages": data.get("purificationStages", ""),
-        "energyConsumption": data.get("energyConsumption", ""),
-        "colorVariant": data.get("colorVariant", ""),
-        "weight": data.get("weight", ""),
+        **specifications,
         "createdAt": datetime.now(timezone.utc)
     }
 
@@ -312,13 +336,7 @@ def edit_model(id):
         "name": name,
         "categorySlug": category["slug"],
         "categoryName": category["name"],
-        "technologyType": data.get("technologyType", ""),
-        "capacity": data.get("capacity", ""),
-        "warranty": data.get("warranty", ""),
-        "purificationStages": data.get("purificationStages", ""),
-        "energyConsumption": data.get("energyConsumption", ""),
-        "colorVariant": data.get("colorVariant", ""),
-        "weight": data.get("weight", "")
+        **read_product_specifications(data),
     }
 
     if 'image' in request.files and request.files['image'].filename != '':
@@ -341,7 +359,7 @@ def edit_model(id):
 
     mongo.db.models.update_one(
         {"_id": obj_id},
-        {"$set": update_fields, "$unset": {"price": ""}}
+        {"$set": update_fields, "$unset": {"price": "", "colorVariant": ""}}
     )
     updated_model = mongo.db.models.find_one({"_id": obj_id})
     return jsonify({

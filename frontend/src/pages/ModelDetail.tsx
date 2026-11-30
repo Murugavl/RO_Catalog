@@ -11,7 +11,6 @@ const specifications: { label: string; key: keyof Product }[] = [
   { label: 'Warranty', key: 'warranty' },
   { label: 'Purification stages', key: 'purificationStages' },
   { label: 'Energy consumption', key: 'energyConsumption' },
-  { label: 'Colour', key: 'colorVariant' },
   { label: 'Weight', key: 'weight' },
 ];
 

@@ -14,7 +14,6 @@ export const mockProducts: Product[] = [
         imageUrl: 'https://images.unsplash.com/photo-1629854496460-a29241b77f98?auto=format&fit=crop&q=80&w=800',
         purificationStages: '7 Stages',
         energyConsumption: '60W',
-        colorVariant: 'White/Blue',
         weight: '8 kg',
         createdAt: new Date().toISOString()
     },
@@ -31,7 +30,6 @@ export const mockProducts: Product[] = [
         imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&q=80&w=800',
         purificationStages: '5 Stages',
         energyConsumption: '45W',
-        colorVariant: 'White',
         weight: '6.5 kg',
         createdAt: new Date().toISOString()
     },
@@ -48,7 +46,6 @@ export const mockProducts: Product[] = [
         imageUrl: 'https://images.unsplash.com/photo-1582046808791-f9babaaacff6?auto=format&fit=crop&q=80&w=800',
         purificationStages: '8 Stages',
         energyConsumption: '60W',
-        colorVariant: 'Black/Copper',
         weight: '9.5 kg',
         createdAt: new Date().toISOString()
     }

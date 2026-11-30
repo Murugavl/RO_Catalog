@@ -1,8 +1,29 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Product, ProductCategory } from '../../types';
+import { Product, ProductCategory, ProductSpecifications } from '../../types';
 import ProductForm from '../../components/admin/ProductForm';
 import { API_URL } from '../../config';
+
+const EMPTY_CATEGORY_SPECIFICATIONS: ProductSpecifications = {
+  technologyType: '',
+  capacity: '',
+  warranty: '',
+  purificationStages: '',
+  energyConsumption: '',
+  weight: '',
+};
+
+const CATEGORY_TEXT_SPECIFICATIONS: {
+  key: keyof Omit<ProductSpecifications, 'technologyType'>;
+  label: string;
+  placeholder: string;
+}[] = [
+  { key: 'capacity', label: 'Capacity', placeholder: 'e.g. 7L' },
+  { key: 'warranty', label: 'Warranty', placeholder: 'e.g. 1 year' },
+  { key: 'purificationStages', label: 'Purification stages', placeholder: 'e.g. 7 stages' },
+  { key: 'energyConsumption', label: 'Energy consumption', placeholder: 'e.g. 60W' },
+  { key: 'weight', label: 'Weight', placeholder: 'e.g. 8.5 kg' },
+];
 
 export default function AdminDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -14,10 +35,12 @@ export default function AdminDashboard() {
   const [showForm, setShowForm] = useState(false);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [categoryName, setCategoryName] = useState('');
+  const [categorySpecifications, setCategorySpecifications] = useState<ProductSpecifications>({ ...EMPTY_CATEGORY_SPECIFICATIONS });
   const [categoryError, setCategoryError] = useState('');
   const [savingCategory, setSavingCategory] = useState(false);
   const [editingCategory, setEditingCategory] = useState<ProductCategory | null>(null);
   const [editingProduct, setEditingProduct] = useState<Product | undefined>();
+  const [addingToCategory, setAddingToCategory] = useState<ProductCategory | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -88,7 +111,7 @@ export default function AdminDashboard() {
     const response = await fetch(url, {
       method: isEditing ? 'PUT' : 'POST',
       headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: categoryName }),
+      body: JSON.stringify({ name: categoryName, ...categorySpecifications }),
     });
     if (response.status === 401) {
         localStorage.removeItem('adminToken');
@@ -103,6 +126,7 @@ export default function AdminDashboard() {
       }
     if (!response.ok) throw new Error(result.error || `Unable to ${isEditing ? 'update' : 'create'} category.`);
       setCategoryName('');
+      setCategorySpecifications({ ...EMPTY_CATEGORY_SPECIFICATIONS });
       setShowCategoryForm(false);
       setEditingCategory(null);
       await loadCategories();
@@ -117,6 +141,14 @@ export default function AdminDashboard() {
   const openCategoryForm = (category?: ProductCategory) => {
     setEditingCategory(category || null);
     setCategoryName(category?.name || '');
+    setCategorySpecifications(category ? {
+      technologyType: category.technologyType || '',
+      capacity: category.capacity || '',
+      warranty: category.warranty || '',
+      purificationStages: category.purificationStages || '',
+      energyConsumption: category.energyConsumption || '',
+      weight: category.weight || '',
+    } : { ...EMPTY_CATEGORY_SPECIFICATIONS });
     setCategoryError('');
     setShowCategoryForm(true);
   };
@@ -124,7 +156,12 @@ export default function AdminDashboard() {
   const closeCategoryForm = () => {
     setEditingCategory(null);
     setCategoryName('');
+    setCategorySpecifications({ ...EMPTY_CATEGORY_SPECIFICATIONS });
     setShowCategoryForm(false);
+  };
+
+  const handleCategorySpecificationChange = (field: keyof ProductSpecifications, value: string) => {
+    setCategorySpecifications((current) => ({ ...current, [field]: value }));
   };
 
   const handleDeleteCategory = async (category: ProductCategory) => {
@@ -168,9 +205,16 @@ export default function AdminDashboard() {
     navigate('/admin/login');
   };
 
-  const openForm = (product?: Product) => {
+  const openForm = (product?: Product, category?: ProductCategory) => {
     setEditingProduct(product);
+    setAddingToCategory(category || null);
     setShowForm(true);
+  };
+
+  const closeProductForm = () => {
+    setShowForm(false);
+    setEditingProduct(undefined);
+    setAddingToCategory(null);
   };
 
   const handleDeleteProduct = async (id: string) => {
@@ -192,8 +236,9 @@ export default function AdminDashboard() {
   };
 
   const handleFormSuccess = () => {
-    setShowForm(false);
-    loadProducts();
+    closeProductForm();
+    void loadProducts();
+    void loadCategories();
   };
 
   if (loading) {
@@ -244,23 +289,17 @@ export default function AdminDashboard() {
                 : `${categories.length} ${categories.length === 1 ? 'category' : 'categories'} in your catalogue`}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {activeSection === 'categories' ? (
-              <button onClick={() => openCategoryForm()} className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#b57b35] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8a5827]">
-                <span className="text-lg leading-none">+</span> Add a category
-              </button>
-            ) : (
-              <button onClick={() => openForm()} className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#b57b35] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8a5827] sm:self-auto">
-                <span className="text-lg leading-none">+</span> Add a model
-              </button>
-            )}
-          </div>
+          {activeSection === 'categories' && (
+            <button onClick={() => openCategoryForm()} className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#b57b35] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8a5827]">
+              <span className="text-lg leading-none">+</span> Add a category
+            </button>
+          )}
         </div>
 
         {activeSection === 'categories' && showCategoryForm && (
-          <form onSubmit={handleCreateCategory} className="my-6 flex flex-col gap-3 rounded-2xl border border-[#e6ddcd] bg-white p-5 sm:flex-row sm:items-end">
-            <label className="flex-1">
-              <span className="mb-2 block text-sm font-medium text-[#5f5a51]">{editingCategory ? 'Category name' : 'New category name'}</span>
+          <form onSubmit={handleCreateCategory} className="my-6 rounded-2xl border border-[#e6ddcd] bg-white p-5 sm:p-6">
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-[#5f5a51]">{editingCategory ? 'Category name' : 'New category name'}<span className="ml-1 text-[#a35f48]">*</span></span>
               <input
                 autoFocus
                 required
@@ -270,12 +309,49 @@ export default function AdminDashboard() {
                 className="w-full rounded-xl border border-[#e6ddcd] px-4 py-3 text-sm text-[#292720] outline-none focus:border-[#c48a43] focus:ring-2 focus:ring-[#b57b35]/10"
               />
             </label>
-            <button type="submit" disabled={savingCategory} className="rounded-full bg-[#b57b35] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8a5827] disabled:opacity-60">
-              {savingCategory ? 'Saving…' : editingCategory ? 'Save changes' : 'Create category'}
-            </button>
-            <button type="button" onClick={closeCategoryForm} className="rounded-full border border-[#e6ddcd] px-5 py-3 text-sm font-semibold text-[#5f5a51] transition-colors hover:bg-[#f6f1e8]">
-              Cancel
-            </button>
+            <div className="mt-6 border-t border-[#e6ddcd] pt-5">
+              <h2 className="text-lg text-[#292720]">Default model specifications</h2>
+              <p className="mt-1 text-sm text-[#81786c]">These values prefill new models in this category and can be changed on each model.</p>
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-sm font-medium text-[#5f5a51]">Technology type<span className="ml-1 text-[#a35f48]">*</span></span>
+                  <select
+                    required
+                    value={categorySpecifications.technologyType}
+                    onChange={(event) => handleCategorySpecificationChange('technologyType', event.target.value)}
+                    className="w-full rounded-xl border border-[#e6ddcd] bg-white px-4 py-3 text-sm text-[#292720] outline-none transition focus:border-[#c48a43] focus:ring-2 focus:ring-[#b57b35]/10"
+                  >
+                    <option value="">Select technology</option>
+                    <option value="RO">RO</option>
+                    <option value="RO+UV">RO + UV</option>
+                    <option value="RO+UV+UF+TDS">RO + UV + UF + TDS</option>
+                    <option value="UV">UV</option>
+                    <option value="UF">UF</option>
+                  </select>
+                </label>
+                {CATEGORY_TEXT_SPECIFICATIONS.map(({ key, label, placeholder }) => (
+                  <label key={key} className="block">
+                    <span className="mb-2 block text-sm font-medium text-[#5f5a51]">{label}<span className="ml-1 text-[#a35f48]">*</span></span>
+                    <input
+                      type="text"
+                      required
+                      value={categorySpecifications[key]}
+                      onChange={(event) => handleCategorySpecificationChange(key, event.target.value)}
+                      placeholder={placeholder}
+                      className="w-full rounded-xl border border-[#e6ddcd] bg-white px-4 py-3 text-sm text-[#292720] outline-none transition focus:border-[#c48a43] focus:ring-2 focus:ring-[#b57b35]/10"
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="mt-6 flex flex-col-reverse gap-3 border-t border-[#e6ddcd] pt-5 sm:flex-row sm:justify-end">
+              <button type="button" onClick={closeCategoryForm} className="rounded-full border border-[#e6ddcd] px-5 py-3 text-sm font-semibold text-[#5f5a51] transition-colors hover:bg-[#f6f1e8]">
+                Cancel
+              </button>
+              <button type="submit" disabled={savingCategory} className="rounded-full bg-[#b57b35] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8a5827] disabled:opacity-60">
+                {savingCategory ? 'Saving…' : editingCategory ? 'Save changes' : 'Create category'}
+              </button>
+            </div>
           </form>
         )}
         {categoryError && <p role="alert" className="my-4 rounded-xl border border-[#e6c6bd] bg-[#fbf1ee] px-4 py-3 text-sm text-[#8e4937]">{categoryError}</p>}
@@ -324,7 +400,6 @@ export default function AdminDashboard() {
               ) : (
                 <div className="px-6 py-16 text-center">
                   <p className="text-lg text-[#292720]">{searchTerm ? 'No matching models.' : 'Your collection is ready for its first model.'}</p>
-                  {!searchTerm && <button onClick={() => openForm()} className="mt-4 text-sm font-semibold text-[#b57b35] underline underline-offset-4">Add a model</button>}
                 </div>
               )}
             </div>
@@ -350,19 +425,22 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                   </div>
-                  {!isSystemCategory && (
-                    <div className="flex gap-2 sm:justify-end">
-                      <button onClick={() => openCategoryForm(category)} className="rounded-full border border-[#e6ddcd] px-4 py-2 text-xs font-semibold text-[#5f5a51] transition-colors hover:bg-[#f6f1e8]">Edit</button>
-                      <button
-                        onClick={() => handleDeleteCategory(category)}
-                        disabled={category.modelCount > 0}
-                        title={category.modelCount > 0 ? 'Move all models to another category first.' : undefined}
-                        className="rounded-full border border-[#e6c6bd] px-4 py-2 text-xs font-semibold text-[#8e4937] transition-colors hover:bg-[#fbf1ee] disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex flex-wrap gap-2 sm:justify-end">
+                    <button onClick={() => openForm(undefined, category)} className="rounded-full bg-[#b57b35] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#8a5827]">Add model</button>
+                    {!isSystemCategory && (
+                      <>
+                        <button onClick={() => openCategoryForm(category)} className="rounded-full border border-[#e6ddcd] px-4 py-2 text-xs font-semibold text-[#5f5a51] transition-colors hover:bg-[#f6f1e8]">Edit</button>
+                        <button
+                          onClick={() => handleDeleteCategory(category)}
+                          disabled={category.modelCount > 0}
+                          title={category.modelCount > 0 ? 'Move all models to another category first.' : undefined}
+                          className="rounded-full border border-[#e6c6bd] px-4 py-2 text-xs font-semibold text-[#8e4937] transition-colors hover:bg-[#fbf1ee] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </article>
               );
             }) : (
@@ -381,12 +459,14 @@ export default function AdminDashboard() {
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#e6ddcd] bg-[#fcf8f0]/95 px-6 py-5 backdrop-blur sm:px-8">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#81786c]">Catalogue details</p>
-                <h2 id="product-form-title" className="mt-1 text-2xl text-[#292720]">{editingProduct ? 'Edit model' : 'Add a model'}</h2>
+                <h2 id="product-form-title" className="mt-1 text-2xl text-[#292720]">
+                  {editingProduct ? 'Edit model' : `Add model to ${addingToCategory?.name || 'category'}`}
+                </h2>
               </div>
-              <button onClick={() => setShowForm(false)} aria-label="Close form" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6ddcd] text-lg text-[#5f5a51] transition-colors hover:bg-white">×</button>
+              <button onClick={closeProductForm} aria-label="Close form" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6ddcd] text-lg text-[#5f5a51] transition-colors hover:bg-white">×</button>
             </div>
             <div className="p-6 sm:p-8">
-              <ProductForm initialData={editingProduct} categories={categories} onSuccess={handleFormSuccess} onCancel={() => setShowForm(false)} />
+              <ProductForm initialData={editingProduct} defaultCategory={addingToCategory || undefined} categories={categories} onSuccess={handleFormSuccess} onCancel={closeProductForm} />
             </div>
           </section>
         </div>
