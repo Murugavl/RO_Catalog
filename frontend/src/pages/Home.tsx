@@ -1,127 +1,152 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const reviews = [
   { name: 'Arun Kumar', rating: 5, text: 'Excellent service and water quality is top notch.' },
   { name: 'Priya S.', rating: 4, text: 'The installation was quick. The machine works perfectly for our borewell water.' },
   { name: 'Rajesh R.', rating: 5, text: 'Best RO dealer in Rajapalayam. Very professional support.' },
-  { name: 'Meera G.', rating: 4, text: 'Good product, but the maintenance call took a bit of time. Overall happy.' },
-  { name: 'Selvam T.', rating: 5, text: 'Highly recommended. The mineral water taste is amazing.' },
-  { name: 'Anitha K.', rating: 5, text: 'Worth every penny. Safe water for my children.' },
+];
+
+const services = [
+  { index: '01', title: 'Find your match', text: 'Get clear guidance based on your home, your water source, and what matters to you.' },
+  { index: '02', title: 'Installed with care', text: 'Our local team makes setup straightforward and helps you get started with confidence.' },
+  { index: '03', title: 'Support that stays', text: 'A familiar local point of contact for servicing and questions after installation.' },
 ];
 
 export default function Home() {
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeReview, setActiveReview] = useState(0);
+  const review = reviews[activeReview];
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % reviews.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % reviews.length);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + reviews.length) % reviews.length);
-
-  const getIdx = (offset: number) => (currentSlide + offset + reviews.length) % reviews.length;
+  const shiftReview = (step: number) => {
+    setActiveReview((index) => (index + step + reviews.length) % reviews.length);
+  };
 
   return (
-    <div className="min-h-screen bg-[#f0f7ff]">
-      <section
-        className="py-20 md:py-32 relative overflow-hidden bg-cover bg-center"
-        style={{ backgroundImage: "url('/hero-water-bg.jpg')" }}
-      >
-        {/* Elegant water overlay */}
-        <div className="absolute inset-0 bg-[#f0f7ff]/40 backdrop-blur-[1px] z-0"></div>
-        
-        <div className="container mx-auto px-4 text-center relative z-10 transition-all">
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold mb-6 leading-tight text-blue-900 heading-font">
-            Premier RO Purifier <br className="hidden md:block" /> Solutions in Rajapalayam
-          </h1>
-          <p className="text-sm md:text-base lg:text-lg mb-10 max-w-xl mx-auto text-blue-800 font-medium">
-            Experience the gold standard in water purification. Trusted quality for healthier homes across the region.
-          </p>
+    <div className="overflow-hidden">
+      <section className="relative overflow-hidden bg-[#e8f2ef] text-[#183f48]">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:min-h-[590px] lg:grid-cols-[1.05fr_0.95fr] lg:gap-4 lg:px-8 lg:py-14">
+          <div className="relative z-10 max-w-2xl">
+            <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#397d78]">
+              <span className="h-px w-9 bg-[#58a69c]" />
+              Ponsri · Rajapalayam
+            </p>
+            <h1 className="text-balance text-5xl leading-[1.02] text-[#183f48] sm:text-6xl lg:text-7xl">
+              Pure water.<br />
+              <span className="font-serif italic text-[#337f79]">Clear choice.</span>
+            </h1>
+            <p className="mt-7 max-w-lg text-base leading-7 text-[#526b6b] sm:text-lg sm:leading-8">
+              A better everyday starts with water you can trust. Explore our purifiers and get straightforward help from a local team.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <Link to="/models" className="inline-flex items-center gap-3 rounded-full bg-[#206a70] px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#17565d]">
+                Discover our models <span aria-hidden="true">→</span>
+              </Link>
+              <Link to="/contact" className="px-3 py-3 text-sm font-semibold text-[#47666a] transition-colors hover:text-[#183f48]">
+                Talk with our team
+              </Link>
+            </div>
+            <div className="mt-12 flex items-center gap-3 border-t border-[#183f48]/15 pt-5 text-xs tracking-wide text-[#526b6b]">
+              <span className="h-2 w-2 rounded-full bg-[#58a69c]" />
+              Local service · Personal guidance · Ongoing care
+            </div>
+          </div>
+
+          <div className="relative mx-auto h-[310px] w-full max-w-[500px] overflow-hidden rounded-[2rem] border border-white/60 shadow-[0_24px_70px_rgba(27,76,82,0.18)] sm:h-[390px] lg:h-[450px]">
+            <img src="/hero-water-bg.jpg" alt="Clear water flowing through a fresh, green setting" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#123c4a]/55 via-transparent to-[#123c4a]/10" />
+            <span className="absolute left-5 top-5 rounded-full border border-white/45 bg-white/75 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#183f48]">Water, made clear</span>
+            <span className="absolute bottom-5 left-5 text-xs font-semibold tracking-wide text-white sm:text-sm">Everyday water care · Rajapalayam</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <Link
-              to="/models"
-              className="inline-flex items-center justify-center bg-blue-700 text-white px-10 py-3.5 rounded-full font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-800 transition-all duration-300 transform hover:scale-105"
-            >
-              Explore Our Models
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a56d2c]">Water care, made personal</p>
+            <h2 className="mt-4 max-w-md text-4xl leading-tight text-[#292720] sm:text-5xl">Not just a purifier. A better routine.</h2>
+          </div>
+          <div>
+            <p className="max-w-2xl text-base leading-7 text-[#656057] sm:text-lg sm:leading-8">
+              Choosing a water purifier shouldn’t feel complicated. We bring together trusted systems, careful installation, and people you can reach when you need help.
+            </p>
+            <Link to="/contact" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#b57b35] transition-colors hover:text-[#8a5827]">
+              Get personal guidance <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+        </div>
+        <div className="mt-12 grid gap-3 border-t border-[#e6ddcd] pt-6 md:grid-cols-3 md:gap-6">
+          {services.map((service) => (
+            <article key={service.index} className="group rounded-2xl px-4 py-5 transition-colors hover:bg-[#f0e8dc] sm:px-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold tracking-[0.16em] text-[#c48a43]">{service.index}</span>
+                <span className="text-xl text-[#b29162] transition-transform group-hover:translate-x-1">↗</span>
+              </div>
+              <h3 className="mt-7 text-2xl text-[#292720]">{service.title}</h3>
+              <p className="mt-3 text-sm leading-6 text-[#656057]">{service.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-[#f0e8dc]">
+        <div className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[0.65fr_1.35fr] lg:items-center lg:px-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a56d2c]">A good place to start</p>
+            <h2 className="mt-3 text-4xl leading-tight text-[#292720] sm:text-5xl">See what suits you.</h2>
+          </div>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-lg text-sm leading-6 text-[#656057] sm:text-base">Browse the collection, compare specifications, and find a model that fits your home.</p>
+            <Link to="/models" className="inline-flex shrink-0 items-center gap-3 self-start rounded-full bg-[#302b23] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#51412d] sm:self-auto">
+              View the collection <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-extrabold text-center mb-12 text-slate-800">Why Choose Us?</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {[
-              { title: 'Advanced Technology', desc: 'State-of-the-art RO + UV + UF systems for pure water.', iconColor: 'bg-white text-blue-600' },
-              { title: 'Health & Safety', desc: '99.9% filtration of contaminants for your family safety.', iconColor: 'bg-white text-blue-600' },
-              { title: 'Expert Support', desc: 'Dedicated professional installation and 24/7 assistance.', iconColor: 'bg-white text-blue-600' }
-            ].map((item, i) => (
-              <div key={i} className="text-center p-8 bg-white/40 rounded-[2rem] shadow-sm border border-white/60 hover:shadow-lg transition-all duration-500">
-                <div className={`${item.iconColor} w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-xl shadow-sm`}>
-                  {i === 0 ? '🔬' : i === 1 ? '🛡️' : '👨‍🔧'}
-                </div>
-                <h3 className="text-xl font-bold mb-3 text-slate-800">{item.title}</h3>
-                <p className="text-slate-600 leading-relaxed text-sm font-medium">{item.desc}</p>
-              </div>
-            ))}
+      <section className="bg-[#fcf8f0] px-5 py-16 sm:px-8 sm:py-20" aria-label="Customer testimonials">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a56d2c]">Customer feedback</p>
+              <h2 className="mt-3 text-4xl text-[#292720] sm:text-5xl">Good words, from good people.</h2>
+            </div>
+            <p className="text-sm text-[#656057]">A few notes from our customers in Rajapalayam.</p>
           </div>
-        </div>
-      </section>
 
-      {/* User Reviews Circular Carousel - Even More Compact */}
-      <section className="py-12 bg-white/30 relative group">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-extrabold mb-2 text-slate-800 tracking-tight">What People Are Saying</h2>
-          <p className="text-sm text-slate-500 mb-8 font-medium italic">Trusted by thousands of families in Rajapalayam.</p>
-          
-          <div className="relative max-w-4xl mx-auto">
-            {/* Arrows */}
-            <button onClick={prevSlide} className="absolute left-0 top-[25%] -translate-y-1/2 bg-white w-8 h-8 rounded-full shadow-md flex items-center justify-center text-blue-400 hover:text-blue-600 transition-all opacity-0 group-hover:opacity-100 z-20"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" d="M15 19l-7-7 7-7"/></svg></button>
-            <button onClick={nextSlide} className="absolute right-0 top-[25%] -translate-y-1/2 bg-white w-8 h-8 rounded-full shadow-md flex items-center justify-center text-blue-400 hover:text-blue-600 transition-all opacity-0 group-hover:opacity-100 z-20"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" d="M9 5l7 7-7 7"/></svg></button>
-
-            {/* Circular Profiles Row - Compact w-20 and w-10 */}
-            <div className="flex items-center justify-center gap-6 md:gap-8 mb-6">
-              {/* Prev User */}
-              <div className="hidden md:flex w-10 h-10 rounded-full bg-blue-100 items-center justify-center text-base font-bold text-blue-300 opacity-40 transform scale-90 transition-all shadow-inner">
-                {reviews[getIdx(-1)].name.charAt(0)}
+          <div>
+            <div className="relative mx-auto flex aspect-square w-full max-w-[28rem] flex-col items-center justify-center rounded-full border border-[#dfd0b8] bg-[#f0e8dc] px-7 text-center shadow-[inset_0_0_0_10px_rgba(252,248,240,0.65),0_18px_48px_rgba(41,37,31,0.08)] sm:px-12" aria-live="polite">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#81786c]">
+                Customer note · {String(activeReview + 1).padStart(2, '0')} / {String(reviews.length).padStart(2, '0')}
+              </p>
+              <div role="img" className="mt-3 flex items-center gap-1 text-[#a56d2c]" aria-label={`${review.rating} out of 5 stars`}>
+                {Array.from({ length: review.rating }, (_, index) => <span key={index} aria-hidden="true">★</span>)}
               </div>
-              
-              {/* Current User */}
-              <div className="w-20 h-20 md:w-24 md:h-24 rounded-full border-4 border-blue-600/10 relative p-1 shadow-md transition-all duration-500 transform hover:scale-105">
-                <div className="w-full h-full rounded-full bg-blue-900 flex items-center justify-center text-2xl md:text-3xl font-serif font-black text-white border-2 border-white/10">
-                  {reviews[getIdx(0)].name.charAt(0)}
+              <blockquote className="mt-4 max-w-[19rem] font-serif text-lg leading-snug text-[#292720] sm:text-2xl">
+                “{review.text}”
+              </blockquote>
+              <div className="mt-4">
+                <div>
+                  <p className="text-sm font-bold text-[#292720]">{review.name}</p>
+                  <p className="mt-1 text-xs text-[#656057]">Ponsri customer</p>
                 </div>
-              </div>
-
-              {/* Next User */}
-              <div className="hidden md:flex w-10 h-10 rounded-full bg-blue-100 items-center justify-center text-base font-bold text-blue-300 opacity-40 transform scale-90 transition-all shadow-inner">
-                {reviews[getIdx(1)].name.charAt(0)}
               </div>
             </div>
-
-            {/* Content Section */}
-            <div className="max-w-2xl mx-auto">
-              {/* Stars - More compact */}
-              <div className="flex justify-center gap-1 mb-4 text-blue-500">
-                {[...Array(5)].map((_, i) => (
-                  <svg key={i} className={`w-4 h-4 ${i < reviews[getIdx(0)].rating ? 'fill-current' : 'text-blue-100'}`} viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <div className="mt-6 flex items-center justify-center gap-4">
+              <button type="button" onClick={() => shiftReview(-1)} aria-label="Previous customer review" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d9cdb9] text-lg text-[#51412d] transition-colors hover:border-[#b57b35] hover:text-[#8a5827]">←</button>
+              <div className="flex items-center gap-2" aria-label="Choose a customer review">
+                {reviews.map((item, index) => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    onClick={() => setActiveReview(index)}
+                    aria-label={`Show review from ${item.name}`}
+                    aria-pressed={activeReview === index}
+                    className={`h-2 rounded-full transition-all ${activeReview === index ? 'w-8 bg-[#b57b35]' : 'w-2 bg-[#81786c]/40 hover:bg-[#81786c]/70'}`}
+                  />
                 ))}
               </div>
-
-              <div className="min-h-[100px]">
-                <p className="text-base md:text-lg text-slate-600 italic font-serif leading-relaxed mb-4 transition-all duration-700">
-                  "{reviews[getIdx(0)].text}"
-                </p>
-                <div className="h-[2px] w-6 bg-blue-300 mx-auto mb-3"></div>
-                <h4 className="text-[10px] font-black text-blue-800 tracking-[0.3em] uppercase">
-                   {reviews[getIdx(0)].name}
-                </h4>
-              </div>
+              <button type="button" onClick={() => shiftReview(1)} aria-label="Next customer review" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d9cdb9] text-lg text-[#51412d] transition-colors hover:border-[#b57b35] hover:text-[#8a5827]">→</button>
             </div>
           </div>
         </div>

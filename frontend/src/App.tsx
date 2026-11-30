@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Models from './pages/Models';
+import CategoryDetail from './pages/CategoryDetail';
 import ModelDetail from './pages/ModelDetail';
 import Compare from './pages/Compare';
 import Contact from './pages/Contact';
@@ -15,6 +16,7 @@ function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="models" element={<Models />} />
+          <Route path="categories/:slug" element={<CategoryDetail />} />
           <Route path="models/:id" element={<ModelDetail />} />
           <Route path="compare" element={<Compare />} />
           <Route path="contact" element={<Contact />} />

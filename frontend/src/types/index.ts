@@ -1,8 +1,9 @@
 export interface Product {
   id: string;
   name: string;
-  price: number;
   imageUrl: string;
+  categorySlug: string;
+  categoryName: string;
   technologyType: string;
   capacity: string;
   warranty: string;
@@ -15,9 +16,17 @@ export interface Product {
   detailedDescription?: string;
 }
 
+export interface ProductCategory {
+  id: string;
+  name: string;
+  slug: string;
+  modelCount: number;
+  coverImageUrl?: string;
+}
+
 export interface ProductFormData {
   name: string;
-  price: string;
+  categorySlug: string;
   technologyType: string;
   capacity: string;
   warranty: string;

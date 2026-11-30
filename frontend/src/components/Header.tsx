@@ -5,27 +5,28 @@ export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
 
   const getNavClass = ({ isActive }: { isActive: boolean }) =>
-    `transition-all duration-300 font-bold text-[11px] uppercase tracking-widest pb-1 border-b-2 block md:inline-block ${isActive
-      ? 'text-blue-900 border-blue-900'
-      : 'text-slate-500 border-transparent hover:text-blue-900 hover:border-blue-900'
+    `block py-2 text-sm transition-colors ${isActive
+      ? 'font-semibold text-[#b57b35]'
+      : 'text-[#656057] hover:text-[#292720]'
     }`;
 
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 transition-all duration-300 bg-[#f0f7ff]/90 backdrop-blur-md border-b border-blue-100 relative">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center hover:opacity-80 transition group" onClick={closeMenu}>
-            <img src="/ponsri-logo.png" alt="Ponsri Enterprises" className="h-[30px] md:h-[36px] w-auto transition-transform duration-300 group-hover:scale-105" />
+    <header className="sticky top-0 z-50 border-b border-[#e6ddcd] bg-[#f6f1e8]/95 backdrop-blur">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <div className="flex h-[68px] items-center justify-between">
+          <Link to="/" className="flex h-full w-[140px] items-center justify-center overflow-hidden" onClick={closeMenu}>
+            <img src="/ponsri-logo.png" alt="Ponsri Enterprises" className="h-[94px] w-[141px] max-w-none -translate-y-[13px] object-contain" />
           </Link>
 
           <button
-            className="md:hidden text-slate-800 focus:outline-none p-1"
+            className="rounded-md p-2 text-[#292720] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b57b35] md:hidden"
             onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle Menu"
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isOpen}
           >
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {isOpen ? (
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               ) : (
@@ -34,8 +35,8 @@ export default function Header() {
             </svg>
           </button>
 
-          <nav className={`${isOpen ? 'block' : 'hidden'} md:block absolute md:static top-full left-0 w-full md:w-auto bg-[#fffaf5] md:bg-transparent shadow-xl md:shadow-none border-t md:border-none border-slate-100 z-50`}>
-            <ul className="flex flex-col md:flex-row items-center gap-6 md:gap-10 py-8 md:py-0">
+          <nav className={`${isOpen ? 'block' : 'hidden'} absolute left-0 top-full z-50 w-full border-b border-[#e6ddcd] bg-[#f6f1e8] px-5 shadow-sm md:static md:block md:w-auto md:border-0 md:bg-transparent md:px-0 md:shadow-none`}>
+            <ul className="flex flex-col gap-2 py-4 md:flex-row md:items-center md:gap-8 md:py-0">
               <li>
                 <NavLink to="/" className={getNavClass} end onClick={closeMenu}>
                   Home

@@ -1,169 +1,107 @@
-import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Product } from '../types';
 import { CONTACT_INFO } from '../components/ContactButtons';
 import { mockProducts } from '../data/mockProducts';
 import { API_URL } from '../config';
 
+const specifications: { label: string; key: keyof Product }[] = [
+  { label: 'Purification technology', key: 'technologyType' },
+  { label: 'Storage capacity', key: 'capacity' },
+  { label: 'Warranty', key: 'warranty' },
+  { label: 'Purification stages', key: 'purificationStages' },
+  { label: 'Energy consumption', key: 'energyConsumption' },
+  { label: 'Colour', key: 'colorVariant' },
+  { label: 'Weight', key: 'weight' },
+];
+
 export default function ModelDetail() {
   const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedImage, setSelectedImage] = useState<string>('');
 
   useEffect(() => {
-    if (id) {
-      loadProduct();
-    }
+    const loadProduct = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch(`${API_URL}/api/models`);
+        if (!response.ok) throw new Error('Unable to load model details');
+        const data = await response.json();
+        setProduct(data.models?.find((model: Product) => model.id === id) || mockProducts.find((model) => model.id === id) || null);
+      } catch (error) {
+        console.error('Error loading model:', error);
+        setProduct(mockProducts.find((model) => model.id === id) || null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProduct();
   }, [id]);
-
-  const loadProduct = async () => {
-    try {
-      const response = await fetch(`${API_URL}/api/models`);
-      if (!response.ok) throw new Error('Network error');
-      const data = await response.json();
-      const productData = data.models?.find((p: Product) => p.id === id);
-
-      setProduct(productData || mockProducts.find(p => p.id === id) || null);
-      if (productData?.imageUrl) {
-        setSelectedImage(productData.imageUrl.startsWith('http') ? productData.imageUrl : `${API_URL}${productData.imageUrl}`);
-      }
-    } catch (error) {
-      console.error('Error loading product:', error);
-      const fallback = mockProducts.find(p => p.id === id);
-      setProduct(fallback || null);
-      if (fallback?.imageUrl) {
-        setSelectedImage(fallback.imageUrl);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleWhatsApp = () => {
     if (!product) return;
-    
-    // Ensure absolute image URL for WhatsApp preview
-    let fullImageLink = selectedImage;
-    if (selectedImage && selectedImage.startsWith('/')) {
-      fullImageLink = `${window.location.origin}${selectedImage}`;
-    }
-
-    const message = encodeURIComponent(fullImageLink);
-    window.open(`https://wa.me/${CONTACT_INFO.whatsapp}?text=${message}`, '_blank');
+    const message = encodeURIComponent(`வணக்கம், ${product.name} water purifier பற்றி மேலும் தெரிந்துகொள்ள விரும்புகிறேன்.`);
+    window.open(`https://wa.me/${CONTACT_INFO.whatsapp}?text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-transparent">
-        <div className="text-xl font-medium text-slate-500">Loading details...</div>
-      </div>
-    );
+    return <div className="mx-auto flex min-h-[65vh] max-w-7xl items-center px-5 text-sm text-[#656057] lg:px-8">Loading model details…</div>;
   }
 
   if (!product) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-transparent">
-        <div className="text-center">
-          <p className="text-2xl text-slate-600 mb-6 font-semibold">Model not found</p>
-          <Link to="/models" className="bg-blue-600 text-white px-8 py-3 rounded-xl hover:bg-blue-700 transition font-bold shadow-sm">
-            ← Back to Models
-          </Link>
-        </div>
+      <div className="mx-auto flex min-h-[65vh] max-w-7xl flex-col items-center justify-center px-5 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#81786c]">Not found</p>
+        <h1 className="mt-3 text-4xl text-[#292720]">We couldn’t find that model.</h1>
+        <Link to="/models" className="mt-6 text-sm font-semibold text-[#b57b35] underline underline-offset-4">Back to the collection</Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen py-12 bg-transparent">
-      <div className="container mx-auto px-4">
-        <div className="mb-6">
-          <Link to="/models" className="text-blue-600 hover:text-blue-800 font-bold transition-colors">
-            ← Back to Premium Collection
-          </Link>
+    <section className="mx-auto max-w-7xl px-5 py-8 sm:py-12 lg:px-8">
+      <Link to="/models" className="inline-flex items-center gap-2 text-sm font-medium text-[#656057] transition-colors hover:text-[#b57b35]">
+        <span aria-hidden="true">←</span> All models
+      </Link>
+
+      <div className="mx-auto mt-5 grid max-w-5xl overflow-hidden rounded-3xl border border-[#e6ddcd] bg-white shadow-sm md:grid-cols-[0.85fr_1.15fr]">
+        <div className="flex h-[250px] items-center justify-center bg-[#f0e8dc] p-6 sm:h-[300px] md:h-auto md:min-h-[400px] md:p-6">
+          {product.imageUrl ? (
+            <img
+              src={product.imageUrl.startsWith('http') ? product.imageUrl : `${API_URL}${product.imageUrl}`}
+              alt={product.name}
+              className="max-h-[250px] w-full object-contain md:max-h-[320px]"
+            />
+          ) : (
+            <div className="text-sm text-[#81786c]">Image coming soon</div>
+          )}
         </div>
 
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-2">
+        <div className="flex flex-col p-6 sm:p-8">
+          <div className="border-b border-[#e6ddcd] pb-5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#a56d2c]">{product.technologyType || 'Water purifier'}</p>
+            <h1 className="mt-2 text-3xl leading-tight text-[#292720] sm:text-4xl">{product.name}</h1>
+            <p className="mt-2 text-sm leading-6 text-[#656057]">Features and specifications</p>
+          </div>
 
-            {/* Image Column */}
-            <div className="p-8 lg:p-12 lg:border-r border-slate-100 bg-slate-50/50 flex flex-col justify-center">
-              <div className="rounded-2xl overflow-hidden bg-white shadow-sm border border-slate-100 p-8">
-                {selectedImage ? (
-                  <img
-                    src={selectedImage}
-                    alt={product.name}
-                    className="w-full h-auto object-contain max-h-[500px]"
-                  />
-                ) : (
-                  <div className="w-full h-96 flex items-center justify-center text-slate-400">
-                    <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                  </div>
-                )}
+          <dl className="grid grid-cols-2 gap-x-5">
+            {specifications.map(({ label, key }) => (
+              <div key={key} className="border-b border-[#f0e8dc] py-3">
+                <dt className="text-[11px] text-[#81786c]">{label}</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#292720]">{product[key] || 'Ask us'}</dd>
               </div>
-            </div>
+            ))}
+          </dl>
 
-            {/* Details Column */}
-            <div className="p-8 lg:p-12">
-              <div className="mb-8 border-b border-slate-100 pb-8">
-                <h1 className="text-4xl lg:text-5xl font-extrabold text-slate-800 mb-6 tracking-tight leading-tight">{product.name}</h1>
-                <div className="inline-block px-6 py-3 bg-emerald-50 text-emerald-600 rounded-2xl">
-                  <span className="text-3xl font-bold">₹{product.price?.toLocaleString()}</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 mb-10">
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                  <span className="block text-sm text-slate-500 mb-1">Technology</span>
-                  <span className="font-bold text-slate-800 text-lg">{product.technologyType || 'N/A'}</span>
-                </div>
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                  <span className="block text-sm text-slate-500 mb-1">Capacity</span>
-                  <span className="font-bold text-slate-800 text-lg">{product.capacity || 'N/A'}</span>
-                </div>
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                  <span className="block text-sm text-slate-500 mb-1">Warranty</span>
-                  <span className="font-bold text-slate-800 text-lg">{product.warranty || 'N/A'}</span>
-                </div>
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                  <span className="block text-sm text-slate-500 mb-1">Stages</span>
-                  <span className="font-bold text-slate-800 text-lg">{product.purificationStages || 'N/A'}</span>
-                </div>
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                  <span className="block text-sm text-slate-500 mb-1">Energy Consumption</span>
-                  <span className="font-bold text-slate-800 text-lg">{product.energyConsumption || 'N/A'}</span>
-                </div>
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                  <span className="block text-sm text-slate-500 mb-1">Color</span>
-                  <span className="font-bold text-slate-800 text-lg">{product.colorVariant || 'N/A'}</span>
-                </div>
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-                  <span className="block text-sm text-slate-500 mb-1">Weight</span>
-                  <span className="font-bold text-slate-800 text-lg">{product.weight || 'N/A'}</span>
-                </div>
-              </div>
-
-              <div className="bg-blue-50/50 rounded-3xl p-8 border border-blue-100">
-                <div className="text-center mb-6">
-                  <h3 className="font-extrabold text-2xl text-slate-800 mb-2">Ready to Book?</h3>
-                  <p className="text-slate-500">Fast installation and premium support included.</p>
-                </div>
-
-                <div className="space-y-3">
-                  <button
-                    onClick={handleWhatsApp}
-                    className="w-full bg-[#25D366] text-white py-4 rounded-xl hover:bg-[#128C7E] transition-all duration-300 font-bold shadow-sm hover:shadow-md transform hover:-translate-y-1 flex items-center justify-center gap-2"
-                  >
-                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>
-                    WhatsApp Message
-                  </button>
-                </div>
-              </div>
-
-            </div>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-5 text-[#656057]">Want to know if this model is right for your home?</p>
+            <button onClick={handleWhatsApp} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#b57b35] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8a5827]">
+              Ask about this model <span aria-hidden="true">→</span>
+            </button>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

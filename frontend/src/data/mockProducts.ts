@@ -4,7 +4,8 @@ export const mockProducts: Product[] = [
     {
         id: 'mock-1',
         name: 'Ponsri Aqua Grand+',
-        price: 12500,
+        categorySlug: 'water-purifiers',
+        categoryName: 'Water Purifiers',
         technologyType: 'RO + UV + UF + TDS Control',
         capacity: '12L',
         warranty: '1 Year Comprehensive',
@@ -20,7 +21,8 @@ export const mockProducts: Product[] = [
     {
         id: 'mock-2',
         name: 'Ponsri Pearl Purifier',
-        price: 9800,
+        categorySlug: 'water-purifiers',
+        categoryName: 'Water Purifiers',
         technologyType: 'RO + UV',
         capacity: '10L',
         warranty: '1 Year Warranty',
@@ -36,7 +38,8 @@ export const mockProducts: Product[] = [
     {
         id: 'mock-3',
         name: 'Ponsri Copper Elite',
-        price: 14500,
+        categorySlug: 'water-purifiers',
+        categoryName: 'Water Purifiers',
         technologyType: 'RO + UV + UF + Active Copper',
         capacity: '15L',
         warranty: '2 Years Comprehensive',

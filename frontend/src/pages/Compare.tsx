@@ -1,9 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Product } from '../types';
-
 import { mockProducts } from '../data/mockProducts';
 import { API_URL } from '../config';
+
+const comparisonFields: { label: string; key: keyof Product }[] = [
+  { label: 'Technology', key: 'technologyType' },
+  { label: 'Capacity', key: 'capacity' },
+  { label: 'Warranty', key: 'warranty' },
+  { label: 'Purification stages', key: 'purificationStages' },
+  { label: 'Energy consumption', key: 'energyConsumption' },
+  { label: 'Colour', key: 'colorVariant' },
+  { label: 'Weight', key: 'weight' },
+];
 
 export default function Compare() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -11,256 +20,123 @@ export default function Compare() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/models`);
+        if (!response.ok) throw new Error('Unable to load models');
+        const data = await response.json();
+        setProducts(data.models?.length ? data.models : mockProducts);
+      } catch (error) {
+        console.error('Error loading products:', error);
+        setProducts(mockProducts);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadProducts();
   }, []);
 
-  const loadProducts = async () => {
-    try {
-      const response = await fetch(`${API_URL}/api/models`);
-      if (!response.ok) throw new Error('Network error');
-      const data = await response.json();
-      setProducts(data.models && data.models.length > 0 ? data.models : mockProducts);
-    } catch (error) {
-      console.error('Error loading products:', error);
-      setProducts(mockProducts);
-    } finally {
-      setLoading(false);
-    }
+  const toggleProduct = (product: Product) => {
+    setSelectedProducts((current) => current.some((item) => item.id === product.id)
+      ? current.filter((item) => item.id !== product.id)
+      : current.length < 3 ? [...current, product] : current);
   };
-
-  const handleSelectProduct = (product: Product) => {
-    if (selectedProducts.find(p => p.id === product.id)) {
-      setSelectedProducts(selectedProducts.filter(p => p.id !== product.id));
-    } else if (selectedProducts.length < 3) {
-      setSelectedProducts([...selectedProducts, product]);
-    }
-  };
-
-  const isSelected = (productId: string) => {
-    return selectedProducts.some(p => p.id === productId);
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Loading products...</div>
-      </div>
-    );
-  }
 
   return (
-    <div className="min-h-screen py-12 bg-transparent">
-      <div className="container mx-auto px-4">
-        <h1 className="text-5xl font-bold text-center mb-6 text-slate-800">Compare Models</h1>
-        <p className="text-center text-lg text-slate-600 mb-12 max-w-2xl mx-auto">
-          Select up to 3 models to compare side by side and find the perfect match for you.
-        </p>
+    <section className="mx-auto min-h-[70vh] max-w-7xl px-5 py-12 sm:py-16 lg:px-8">
+      <div className="mb-10 border-b border-[#e6ddcd] pb-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a56d2c]">Side by side</p>
+        <h1 className="mt-3 text-5xl leading-tight text-[#292720] sm:text-6xl">Compare models.</h1>
+        <p className="mt-4 max-w-xl text-sm leading-6 text-[#656057] sm:text-base">Choose up to three purifiers to compare their features and specifications.</p>
+      </div>
 
-        <div className="mb-12">
-          {selectedProducts.length === 0 && (
-            <div className="bg-blue-50 border border-blue-100 rounded-2xl p-8 mb-10 flex flex-col items-center text-center max-w-3xl mx-auto shadow-sm">
-              <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm text-blue-500">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-              </div>
-              <h2 className="text-2xl font-bold text-slate-800 mb-2">Build Your Comparison</h2>
-              <p className="text-slate-600 text-lg">Select up to 3 models from the list below to compare features side by side.</p>
-            </div>
-          )}
-
-          <div className="flex justify-between items-end mb-6">
-            <h2 className="text-2xl font-bold text-slate-800">Available Products</h2>
-            {selectedProducts.length > 0 && (
-              <div className="text-sm font-semibold text-blue-600 bg-blue-50 px-4 py-2 rounded-lg">
-                {selectedProducts.length} / 3 Selected
-              </div>
-            )}
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {products.map((product) => (
-              <button
-                key={product.id}
-                onClick={() => handleSelectProduct(product)}
-                className={`relative p-4 border-2 rounded-2xl text-left transition-all duration-300 shadow-sm hover:shadow-md flex flex-col h-full ${isSelected(product.id)
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-slate-200 hover:border-blue-400 bg-white'
-                  }`}
-              >
-                <div className={`absolute top-3 right-3 w-6 h-6 rounded flex items-center justify-center transition-colors z-10 ${isSelected(product.id) ? 'bg-blue-500 border-blue-500' : 'bg-white border-2 border-slate-300'}`}>
-                  {isSelected(product.id) && (
-                    <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-                    </svg>
-                  )}
-                </div>
-                <div className="w-full aspect-square bg-white rounded-xl mb-4 flex items-center justify-center p-2 border border-slate-100 overflow-hidden shadow-sm">
-                  {product.imageUrl ? (
-                    <img
-                      src={product.imageUrl.startsWith('http') ? product.imageUrl : `${API_URL}${product.imageUrl}`}
-                      alt={product.name}
-                      className="max-w-full max-h-full object-contain"
-                    />
-                  ) : (
-                    <span className="text-slate-400 text-sm">No Image</span>
-                  )}
-                </div>
-                <div className="font-semibold mb-1 text-gray-900 line-clamp-2 leading-snug">{product.name}</div>
-                <div className="text-sm font-bold text-emerald-600 mt-auto pt-2">₹{product.price ? Number(product.price).toLocaleString() : 'N/A'}</div>
-                <div className="text-xs text-slate-500 mt-1">{product.technologyType}</div>
-              </button>
-            ))}
-          </div>
+      {loading ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => <div key={item} className="aspect-square animate-pulse rounded-3xl bg-[#f0e8dc]" />)}
         </div>
-
-        {selectedProducts.length > 0 && (
-          <>
-            <div className="mb-8">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-3xl font-bold text-slate-800">
-                  Comparing {selectedProducts.length} Model{selectedProducts.length > 1 ? 's' : ''}
-                </h2>
+      ) : (
+        <>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-2xl text-[#292720]">Choose your models</h2>
+            <span className="text-xs font-medium text-[#81786c]">{selectedProducts.length} of 3 selected</span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => {
+              const selected = selectedProducts.some((item) => item.id === product.id);
+              const disabled = !selected && selectedProducts.length >= 3;
+              return (
                 <button
-                  onClick={() => setSelectedProducts([])}
-                  className="text-white bg-slate-800 hover:bg-slate-700 font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
+                  key={product.id}
+                  type="button"
+                  onClick={() => toggleProduct(product)}
+                  disabled={disabled}
+                  aria-pressed={selected}
+                  className={`group rounded-2xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${selected ? 'border-[#b57b35] bg-[#f0e8dc]' : 'border-[#e6ddcd] bg-white hover:border-[#dfc99e]'}`}
                 >
-                  Clear Selection
+                  <div className="relative flex aspect-[1.2/1] items-center justify-center overflow-hidden rounded-xl bg-[#f0e8dc]">
+                    {product.imageUrl ? (
+                      <img src={product.imageUrl.startsWith('http') ? product.imageUrl : `${API_URL}${product.imageUrl}`} alt={product.name} className="h-full w-full object-contain p-4 transition-transform group-hover:scale-105" />
+                    ) : (
+                      <span className="text-xs text-[#81786c]">Image coming soon</span>
+                    )}
+                    <span className={`absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border text-xs ${selected ? 'border-[#b57b35] bg-[#b57b35] text-white' : 'border-[#d9cdb9] bg-white text-transparent'}`}>✓</span>
+                  </div>
+                  <p className="mt-3 text-xs font-medium uppercase tracking-[0.12em] text-[#81786c]">{product.technologyType || 'Water purifier'}</p>
+                  <p className="mt-1 text-lg text-[#292720]">{product.name}</p>
                 </button>
-              </div>
+              );
+            })}
+          </div>
 
-              <div className="flex flex-wrap gap-2 mb-6">
-                {products.map((product) => (
-                  <button
-                    key={product.id}
-                    onClick={() => handleSelectProduct(product)}
-                    disabled={!isSelected(product.id) && selectedProducts.length >= 3}
-                    className={`px-4 py-2 rounded-lg transition-all duration-300 font-semibold ${isSelected(product.id)
-                      ? 'bg-emerald-600 text-white shadow-md'
-                      : selectedProducts.length >= 3
-                        ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                      }`}
-                  >
-                    {product.name}
-                  </button>
-                ))}
+          {selectedProducts.length > 0 && (
+            <div className="mt-12">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a56d2c]">Your shortlist</p>
+                  <h2 className="mt-2 text-3xl text-[#292720]">A closer comparison</h2>
+                </div>
+                <button onClick={() => setSelectedProducts([])} className="text-sm font-semibold text-[#656057] underline underline-offset-4 transition-colors hover:text-[#b57b35]">Clear selection</button>
               </div>
-            </div>
-
-            <div className="overflow-x-auto border border-slate-200 rounded-xl shadow-sm mb-12 relative w-full">
-              <table className="w-full text-center bg-white divide-y divide-slate-200 min-w-max">
-                <thead>
-                  <tr>
-                    <th className="px-6 py-5 font-bold text-slate-700 tracking-wider w-40 md:w-1/4">Feature</th>
-                    {selectedProducts.map((product) => (
-                      <th key={product.id} className="px-6 py-5 font-bold text-slate-800 text-lg w-64 md:w-1/4 text-center">
-                        <div className="line-clamp-2">{product.name}</div>
-                      </th>
+              <div className="overflow-x-auto rounded-2xl border border-[#e6ddcd] bg-white">
+                <table className="w-full min-w-[560px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[#e6ddcd]">
+                      <th className="w-44 px-5 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#81786c]">Specification</th>
+                      {selectedProducts.map((product) => (
+                        <th key={product.id} className="px-5 py-4 align-top">
+                          <div className="flex items-center gap-3">
+                            {product.imageUrl && <img src={product.imageUrl.startsWith('http') ? product.imageUrl : `${API_URL}${product.imageUrl}`} alt="" className="h-12 w-12 rounded-lg bg-[#f0e8dc] object-contain p-1" />}
+                            <span className="text-base font-medium text-[#292720]">{product.name}</span>
+                          </div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparisonFields.map(({ label, key }) => (
+                      <tr key={key} className="border-b border-[#f0e8dc] last:border-0">
+                        <th scope="row" className="px-5 py-4 text-sm font-medium text-[#81786c]">{label}</th>
+                        {selectedProducts.map((product) => (
+                          <td key={product.id} className="px-5 py-4 text-sm text-[#292720]">{product[key] || '—'}</td>
+                        ))}
+                      </tr>
                     ))}
-                  </tr>
-                </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Image</td>
+                    <tr>
+                      <th scope="row" className="px-5 py-4 text-sm font-medium text-[#81786c]">Details</th>
                       {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4">
-                          {product.imageUrl ? (
-                            <img
-                              src={product.imageUrl.startsWith('http') ? product.imageUrl : `${API_URL}${product.imageUrl}`}
-                              alt={product.name}
-                              className="w-32 h-32 object-contain rounded mx-auto"
-                            />
-                          ) : (
-                            <div className="w-32 h-32 bg-gray-50 border border-slate-100 rounded flex items-center justify-center text-slate-400 text-sm mx-auto">
-                              No Image
-                            </div>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Price</td>
-                      {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4 text-emerald-600 font-bold text-lg">
-                          ₹{product.price ? Number(product.price).toLocaleString() : 'N/A'}
-                        </td>
-                      ))}
-                    </tr>
-
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Technology</td>
-                      {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4 text-slate-700">
-                          {product.technologyType || 'N/A'}
-                        </td>
-                      ))}
-                    </tr>
-
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Capacity</td>
-                      {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4 text-slate-700">
-                          {product.capacity || 'N/A'}
-                        </td>
-                      ))}
-                    </tr>
-
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Warranty</td>
-                      {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4 text-slate-700">
-                          {product.warranty || 'N/A'}
-                        </td>
-                      ))}
-                    </tr>
-
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Purification Stages</td>
-                      {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4 text-slate-700">
-                          {product.purificationStages || 'N/A'}
-                        </td>
-                      ))}
-                    </tr>
-
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Energy Consumption</td>
-                      {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4 text-slate-700">
-                          {product.energyConsumption || 'N/A'}
-                        </td>
-                      ))}
-                    </tr>
-
-
-
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Weight</td>
-                      {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4 text-slate-700">
-                          {product.weight || 'N/A'}
-                        </td>
-                      ))}
-                    </tr>
-
-                    <tr className="border-t">
-                      <td className="px-6 py-4 font-semibold bg-gray-50/50 text-slate-600">Actions</td>
-                      {selectedProducts.map((product) => (
-                        <td key={product.id} className="px-6 py-4">
-                          <Link
-                            to={`/models/${product.id}`}
-                            className="block text-center bg-blue-600 text-white py-3 px-4 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm"
-                          >
-                            View Details
-                          </Link>
+                        <td key={product.id} className="px-5 py-4">
+                          <Link to={`/models/${product.id}`} className="text-sm font-semibold text-[#b57b35] underline underline-offset-4 hover:text-[#292720]">Explore model →</Link>
                         </td>
                       ))}
                     </tr>
                   </tbody>
-              </table>
+                </table>
+              </div>
             </div>
-          </>
-        )}
-      </div>
-    </div >
+          )}
+        </>
+      )}
+    </section>
   );
 }

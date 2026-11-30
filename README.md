@@ -20,15 +20,17 @@ A comprehensive product catalog system tailored for RO (Reverse Osmosis) water p
 ## ✨ Features
 
 ### Customer View
-* **Product Catalog:** View all available RO models with an intuitive UI.
+* **Category Catalog:** Browse models by category; opening a category launches its product collection in a new tab.
+* **Product Catalog:** View model images and specifications within each category.
 * **Responsive Design:** Fully responsive layout across desktop and mobile devices.
 * **Product Comparison:** Select multiple products to compare their specifications side-by-side.
 
 ### Admin Panel
 * **Secure Login:** JWT-based authentication for administrative access.
+* **Category Management:** Create and rename categories, then assign related models to them. Empty categories can be deleted; categories with models must be cleared first.
 * **Product Management:** Full CRUD (Create, Read, Update, Delete) capabilities for RO models.
 * **Image Uploads:** Seamlessly upload model images, hosted on Cloudinary.
-* **Automatic Formatting:** Handles price, numeric formatting, and image management directly from the dashboard.
+* **Model Details:** Manage product specifications and images directly from the dashboard.
 
 ## 🛠️ Project Structure
 
@@ -68,10 +70,11 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 
 ### Frontend (`frontend/.env`)
-Create a `.env` file in the `frontend` directory:
+Local development proxies `/api` requests through Vite to the backend. If the backend runs on a different address, set:
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_BACKEND_URL=http://127.0.0.1:5000
 ```
+For a deployed frontend, set `VITE_API_URL` to the backend origin (without an `/api` suffix).
 
 ## 🏃‍♂️ Running the Application
 
