@@ -32,7 +32,10 @@ export default function Models() {
         const response = await fetch(`${API_URL}/api/categories`);
         if (!response.ok) throw new Error('Unable to load categories');
         const data = await response.json();
-        setCategories(data.categories?.length ? data.categories : fallbackCategories);
+        const availableCategories: ProductCategory[] = Array.isArray(data.categories)
+          ? data.categories.filter((category: ProductCategory) => category.modelCount > 0)
+          : [];
+        setCategories(data.categories?.length ? availableCategories : fallbackCategories);
       } catch (error) {
         console.error('Error loading categories:', error);
         setCategories(fallbackCategories);
@@ -61,6 +64,10 @@ export default function Models() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((item) => <div key={item} className="aspect-[4/4.5] animate-pulse rounded-3xl bg-[#f0e8dc]" />)}
         </div>
+      ) : categories.length === 0 ? (
+        <div className="rounded-3xl border border-[#e6ddcd] bg-white px-6 py-16 text-center">
+          <p className="text-lg text-[#292720]">No models are available yet.</p>
+        </div>
       ) : (
         <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category, index) => (
@@ -76,7 +83,7 @@ export default function Models() {
                   <img
                     src={imageUrl(category.coverImageUrl)}
                     alt=""
-                    className="h-full w-full object-contain p-8 transition-transform duration-500 group-hover:scale-[1.04] sm:p-10"
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center">

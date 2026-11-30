@@ -90,7 +90,7 @@ export default function CategoryDetail() {
                       <img
                         src={imageUrl(product.imageUrl)}
                         alt={product.name}
-                        className="h-full w-full object-contain p-8 transition-transform duration-500 group-hover:scale-[1.04] sm:p-10"
+                        className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.04] sm:p-3"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-sm text-[#81786c]">Image coming soon</div>

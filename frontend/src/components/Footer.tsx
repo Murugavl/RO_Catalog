@@ -9,6 +9,9 @@ export default function Footer() {
         </div>
         <p className="text-xs text-[#81786c]">&copy; {new Date().getFullYear()} Ponsri Enterprises</p>
         <div className="flex flex-col items-center gap-2 text-sm sm:items-end">
+          <a href="https://www.instagram.com/ponsri_enterprises/" target="_blank" rel="noopener noreferrer" className="text-[#5f5a51] transition-colors hover:text-[#b57b35]">
+            Instagram <span aria-hidden="true">↗</span>
+          </a>
           <a href="tel:+919597794387" className="text-[#5f5a51] transition-colors hover:text-[#b57b35]">
               +91 95977 94387
             </a>
