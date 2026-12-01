@@ -247,7 +247,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-[#f6f1e8] text-[#292720] md:flex">
-      <aside className="flex flex-col gap-5 bg-[#302b23] px-5 py-4 text-white md:min-h-screen md:w-64 md:shrink-0 md:px-6 md:py-7">
+      <aside className="flex flex-col gap-5 bg-[#302b23] px-5 py-4 text-white md:fixed md:inset-y-0 md:left-0 md:z-30 md:h-screen md:w-64 md:shrink-0 md:overflow-y-auto md:px-6 md:py-7">
         <div>
           <a href="/" className="flex items-center gap-3">
             <img src="/ponsri-logo.png" alt="" className="h-8 w-auto rounded bg-white p-1" />
@@ -278,7 +278,7 @@ export default function AdminDashboard() {
         <button onClick={handleLogout} className="self-end rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10 md:mt-auto md:w-full md:py-3 md:text-sm">Sign out</button>
       </aside>
 
-      <main className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-12">
+      <main className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-12 md:ml-64">
         <div className="flex flex-col gap-5 border-b border-[#e6ddcd] pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a56d2c]">Your catalogue</p>
